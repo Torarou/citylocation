@@ -355,8 +355,30 @@ function updateRouteList(keys) {
     ul.append(li);
   }
 }
-function normalizeKeys(value) {
-  return value.trim().replace(/[、，\s]+/g, ",").split(",").map(x => x.trim()).filter(Boolean);
+function normalizeKeys() {
+  const input = document.getElementById("routeKeys");
+
+  if (!input) {
+    console.error("routeKeys の入力欄が見つかりません");
+    return [];
+  }
+
+  const value = input.value || "";
+
+  return value
+    .trim()
+    .split(",")
+    .map(v => v.trim())
+    .filter(v => /^\d{1,6}$/.test(v));
+}
+ function getPassNo() {
+  const input = document.getElementById("fromDisplayPassNo");
+
+  if (!input) {
+    return "";
+  }
+
+  return (input.value || "").trim();
 }
 
 
