@@ -11,6 +11,7 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 system-ui,-apple-system,"Noto Sans JP",sans-serif}
 main{max-width:1500px;margin:auto;padding:18px}
+#toptitle{backgroud-color:#3B7E62;color:#ffffff;}
 h1{font-size:1.35rem;margin:0 0 3px}
 .sub{margin:0 0 15px;color:var(--muted)}
 .controls{display:flex;flex-wrap:wrap;align-items:end;gap:10px 14px;background:var(--surface);padding:14px;border:1px solid var(--line);border-radius:10px}
@@ -128,9 +129,10 @@ button:disabled{opacity:.55;cursor:wait}
 </head>
 <body>
 <main>
+ <div id="toptitle">
   <h1>京都市バス 車両位置マップ</h1>
   <p class="sub">routeKeyを指定して、走行中の車両を地図上に表示します。</p>
-
+ </div>
   <form class="controls" id="form">
      <div>
     <label for="presetSelect">経路プリセット</label>
@@ -324,7 +326,6 @@ function makePopup(m, key, name) {
       <strong>routeKey：</strong>${esc(key)}<br>
       <strong>車両番号：</strong>${esc(m.busCode || "不明")}<br>
       <strong>停留所：</strong>${esc(m.stopName || "")}<br>
-      <strong>便番号：</strong>${esc(m.displayPassNo || "")}<br>
       <strong>緯度：</strong>${esc(m.lat)}<br>
       <strong>経度：</strong>${esc(m.lng)}<br>
       <strong>混雑状況：</strong>${esc(m.congestion || "")}<br>
@@ -368,7 +369,7 @@ function makeMarker(m, key) {
            <div class="bus-key">(${esc(key)})</div>
          </div>
          <div class="bus-number">
-           車両番号：${esc(busCode || "不明")}
+           車番：${esc(busCode || "不明")}
          </div>
        </div>
      </div>
