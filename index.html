@@ -183,11 +183,11 @@ let markers = new Map();
 let timer = null;
 let hasFitted = false;
 let displayedRouteSignature = "";
-await loadRouteNames();
-await loadPresets();
+
 
 (async function init() {
   await loadRouteNames();
+  await loadPresets();
 
   const params = new URLSearchParams(window.location.search);
 
