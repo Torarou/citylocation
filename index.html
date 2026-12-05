@@ -132,6 +132,12 @@ button:disabled{opacity:.55;cursor:wait}
   <p class="sub">routeKeyを指定して、走行中の車両を地図上に表示します。</p>
 
   <form class="controls" id="form">
+     <div>
+    <label for="presetSelect">経路プリセット</label>
+    <select id="presetSelect">
+      <option value="">プリセットを選択</option>
+    </select>
+  </div>
     <label>routeKey（複数はカンマ区切り）
       <input id="keys" placeholder="例: 9759 または 9759,9760" required>
     </label>
@@ -177,6 +183,8 @@ let markers = new Map();
 let timer = null;
 let hasFitted = false;
 let displayedRouteSignature = "";
+await loadRouteNames();
+await loadPresets();
 
 (async function init() {
   await loadRouteNames();
@@ -195,6 +203,45 @@ let displayedRouteSignature = "";
     await load();
   }
 })();
+
+ async function loadPresets() {
+  const select = document.getElementById("presetSelect");
+
+  try {
+    const response = await fetch("/presets.json", {
+      cache: "no-store"
+    });
+
+    if (!response.ok) {
+      throw new Error("プリセットを読み込めません");
+    }
+
+    const data = await response.json();
+
+    select.innerHTML =
+      '<option value="">プリセットを選択</option>';
+
+    for (const preset of data.presets || []) {
+      const option = document.createElement("option");
+
+      option.textContent = preset.name;
+      option.value = preset.routeKeys;
+
+      select.appendChild(option);
+    }
+
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// 選択したプリセットをrouteKey入力欄に反映
+document.getElementById("presetSelect")
+  .addEventListener("change", function() {
+    if (!this.value) return;
+
+    document.getElementById("routeKeys").value = this.value;
+  });
 
 function esc(value) {
   return String(value ?? "").replace(/[&<>"']/g, ch => ({
