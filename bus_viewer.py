@@ -101,6 +101,9 @@ class Handler(BaseHTTPRequestHandler):
             self.send_bytes(200, file_path.read_bytes(), "text/csv; charset=utf-8")
             return
 
+        if self.path == "/presets.json":
+            return self.send_file("presets.json")
+
         if parsed.path == "/api/vehicles":
             query = urllib.parse.parse_qs(parsed.query)
             keys = re.sub(r"[\s、，]+", ",", query.get("routeKeys", [""])[0]).strip(",")
