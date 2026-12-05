@@ -475,7 +475,7 @@ async function load() {
 
   let totalVehicles = 0;
   let successCount = 0;
-  let successVehicles = {};
+ // let successVehicles = {};
   const errors = [];
 
   try {
@@ -524,12 +524,12 @@ if (signature !== displayedRouteSignature) {
           Number.isFinite(Number(m.lng))
         );
 
-       console.log(vehicles);
+       //console.log(vehicles);
         // このrouteKeyの車両だけ更新
-        // updateRouteVehicles(key, vehicles);
-       vehicles.key = key;
-        successVehicles +=  vehicles};
-       console.log(successVehicles);
+         updateRouteVehicles(key, vehicles);
+       //vehicles.key = key;
+       // successVehicles +=  vehicles};
+      // console.log(successVehicles);
 
         totalVehicles += vehicles.length;
         successCount++;
@@ -549,7 +549,7 @@ if (signature !== displayedRouteSignature) {
         console.error(`routeKey ${key} の取得失敗`, error);
       }
     }
-   updateRouteVehicles(successvehicle.key, successvehicle);
+   //updateRouteVehicles(successvehicle.key, successvehicle);
    
 
     const stamp = new Date().toLocaleTimeString("ja-JP");
