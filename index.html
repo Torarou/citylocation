@@ -527,7 +527,8 @@ if (signature !== displayedRouteSignature) {
        console.log(vehicles);
         // このrouteKeyの車両だけ更新
         // updateRouteVehicles(key, vehicles);
-        successVehicles += {key, vehicles};
+       vehicles.key = key
+        successVehicles +=  vehicles};
        console.log(successVehicles);
 
         totalVehicles += vehicles.length;
@@ -548,9 +549,8 @@ if (signature !== displayedRouteSignature) {
         console.error(`routeKey ${key} の取得失敗`, error);
       }
     }
-   for (var p=0;p<vehicles.length;p++){
-   updateRouteVehicles(successvehicle);
-   }
+   updateRouteVehicles(successvehicle.key, successvehicle);
+   
 
     const stamp = new Date().toLocaleTimeString("ja-JP");
 
