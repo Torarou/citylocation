@@ -445,6 +445,7 @@ function updateRouteVehicles(key, vehicles) {
 
 
 
+
 let loading = false;
 
 async function load() {
@@ -455,8 +456,10 @@ async function load() {
 
   if (!keys.length) return;
 
-  if (keys.length > 30 ||
-      keys.some(k => !/^\d{1,6}$/.test(k))) {
+  if (
+    keys.length > 30 ||
+    keys.some(k => !/^\d{1,6}$/.test(k))
+  ) {
     showError(
       "routeKeyは1～6桁の数字を最大30件、カンマ区切りで入力してください。"
     );
@@ -475,97 +478,87 @@ async function load() {
 
   let totalVehicles = 0;
   let successCount = 0;
- // let successVehicles = {};
   const errors = [];
 
   try {
     updateRouteList(keys);
 
     // 今回指定されたrouteKeyの組み合わせを確認
-const signature = keys.join(",");
+    const signature = keys.join(",");
 
-// routeKeyが前回と異なる場合は、古い車両マーカーをすべて削除
-if (signature !== displayedRouteSignature) {
-  for (const marker of markers.values()) {
-    map.removeLayer(marker);
-  }
+    // routeKeyが前回と異なる場合は古いマーカーを削除
+    if (signature !== displayedRouteSignature) {
+      for (const marker of markers.values()) {
+        map.removeLayer(marker);
+      }
 
-  markers.clear();
-  displayedRouteSignature = signature;
-}
+      markers.clear();
+      displayedRouteSignature = signature;
+    }
 
-    // 全routeKeyを同時にアクセス
+    // 全routeKeyを同時に取得
     const results = await Promise.all(
       keys.map(async (key) => {
         try {
-          $("status").textContent =
-            `取得中：全${keys.length}経路を同時取得中...`;
-    
           const url =
             `/api/vehicles?routeKeys=${encodeURIComponent(key)}` +
             `&fromDisplayPassNo=${encodeURIComponent(pass)}`;
-    
+
           const response = await fetch(url, {
             cache: "no-store"
           });
-    
+
           const json = await response.json();
-    
+
           if (!response.ok) {
             throw new Error(json.error || `HTTP ${response.status}`);
           }
-    
+
           const all = Array.isArray(json.mapApproachData)
             ? json.mapApproachData
             : [];
-    
+
           const vehicles = all.filter(m =>
             String(m.type) === "9" &&
             Number.isFinite(Number(m.lat)) &&
             Number.isFinite(Number(m.lng))
           );
-    
+
           return { key, vehicles, error: null };
-    
+
         } catch (error) {
           return { key, vehicles: [], error };
         }
       })
     );
-    
+
     // 取得結果をrouteKeyごとに反映
     for (const result of results) {
       if (result.error) {
+        errors.push(
+          `${result.key}：${result.error.message}`
+        );
         console.error(
-          `routeKey ${result.key} の取得失敗:`,
+          `routeKey ${result.key} の取得失敗`,
           result.error
         );
         continue;
       }
-    
+
       updateRouteVehicles(result.key, result.vehicles);
+
+      totalVehicles += result.vehicles.length;
+      successCount++;
     }
 
-        totalVehicles += vehicles.length;
-        successCount++;
-
-        // 最初の車両取得時に地図を調整
-        if (!hasFitted && markers.size) {
-          const group = L.featureGroup([...markers.values()]);
-          map.fitBounds(group.getBounds().pad(0.18), {
-            maxZoom: 16
-          });
-          hasFitted = true;
-        }
-
-      } catch (error) {
-        // 失敗したrouteKeyの既存マーカーは保持する
-        errors.push(`${key}：${error.message}`);
-        console.error(`routeKey ${key} の取得失敗`, error);
-      }
+    // 最初の車両取得時に地図を調整
+    if (!hasFitted && markers.size) {
+      const group = L.featureGroup([...markers.values()]);
+      map.fitBounds(group.getBounds().pad(0.18), {
+        maxZoom: 16
+      });
+      hasFitted = true;
     }
-   //updateRouteVehicles(successvehicle.key, successvehicle);
-   
 
     const stamp = new Date().toLocaleTimeString("ja-JP");
 
@@ -581,14 +574,20 @@ if (signature !== displayedRouteSignature) {
     }
 
     if (successCount === 0) {
-      $("status").textContent = "すべての経路の取得に失敗しました。";
+      $("status").textContent =
+        "すべての経路の取得に失敗しました。";
     }
+
+  } catch (error) {
+    console.error("車両位置の取得エラー:", error);
+    showError(error.message || "車両位置の取得に失敗しました。");
 
   } finally {
     loading = false;
     $("go").disabled = false;
   }
 }
+
 
 function showError(message) {
   const div = document.createElement("div");
