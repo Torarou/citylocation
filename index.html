@@ -494,42 +494,57 @@ if (signature !== displayedRouteSignature) {
   displayedRouteSignature = signature;
 }
 
-    // routeKeyごとに順番にアクセス
-    for (const key of keys) {
-      try {
-        $("status").textContent =
-          `取得中：routeKey ${key}（${successCount + errors.length + 1}/${keys.length}）`;
-
-        const url =
-          `/api/vehicles?routeKeys=${encodeURIComponent(key)}` +
-          `&fromDisplayPassNo=${encodeURIComponent(pass)}`;
-
-        const response = await fetch(url, {
-          cache: "no-store"
-        });
-
-        const json = await response.json();
-
-        if (!response.ok) {
-          throw new Error(json.error || `HTTP ${response.status}`);
+    // 全routeKeyを同時にアクセス
+    const results = await Promise.all(
+      keys.map(async (key) => {
+        try {
+          $("status").textContent =
+            `取得中：全${keys.length}経路を同時取得中...`;
+    
+          const url =
+            `/api/vehicles?routeKeys=${encodeURIComponent(key)}` +
+            `&fromDisplayPassNo=${encodeURIComponent(pass)}`;
+    
+          const response = await fetch(url, {
+            cache: "no-store"
+          });
+    
+          const json = await response.json();
+    
+          if (!response.ok) {
+            throw new Error(json.error || `HTTP ${response.status}`);
+          }
+    
+          const all = Array.isArray(json.mapApproachData)
+            ? json.mapApproachData
+            : [];
+    
+          const vehicles = all.filter(m =>
+            String(m.type) === "9" &&
+            Number.isFinite(Number(m.lat)) &&
+            Number.isFinite(Number(m.lng))
+          );
+    
+          return { key, vehicles, error: null };
+    
+        } catch (error) {
+          return { key, vehicles: [], error };
         }
-
-        const all = Array.isArray(json.mapApproachData)
-          ? json.mapApproachData
-          : [];
-
-        const vehicles = all.filter(m =>
-          String(m.type) === "9" &&
-          Number.isFinite(Number(m.lat)) &&
-          Number.isFinite(Number(m.lng))
+      })
+    );
+    
+    // 取得結果をrouteKeyごとに反映
+    for (const result of results) {
+      if (result.error) {
+        console.error(
+          `routeKey ${result.key} の取得失敗:`,
+          result.error
         );
-
-       //console.log(vehicles);
-        // このrouteKeyの車両だけ更新
-         updateRouteVehicles(key, vehicles);
-       //vehicles.key = key;
-       // successVehicles +=  vehicles};
-      // console.log(successVehicles);
+        continue;
+      }
+    
+      updateRouteVehicles(result.key, result.vehicles);
+    }
 
         totalVehicles += vehicles.length;
         successCount++;
