@@ -100,10 +100,25 @@ class Handler(BaseHTTPRequestHandler):
                 return
             self.send_bytes(200, file_path.read_bytes(), "text/csv; charset=utf-8")
             return
-
-        if self.path == "/presets.json":
-            return self.send_file("presets.json")
-
+            
+        if parsed.path == "/presets.json":
+            file_path = BASE_DIR / "presets.json"
+        
+            if not file_path.is_file():
+                self.send_bytes(
+                    404,
+                    b"presets.json not found",
+                    "text/plain; charset=utf-8"
+                )
+                return
+        
+            self.send_bytes(
+                200,
+                file_path.read_bytes(),
+                "application/json; charset=utf-8"
+            )
+            return
+            
         if parsed.path == "/api/vehicles":
             query = urllib.parse.parse_qs(parsed.query)
             keys = re.sub(r"[\s、，]+", ",", query.get("routeKeys", [""])[0]).strip(",")
@@ -141,40 +156,29 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="京都市バス 車両位置マップ")
+    parser = argparse.ArgumentParser(
+        description="京都市バス 車両位置マップ"
+    )
     parser.add_argument("--port", type=int, default=8000)
     args = parser.parse_args()
 
-    # Renderの環境変数PORTを取得
-    # ローカル実行時はargs.portを使用
     port = int(os.environ.get("PORT", args.port))
-    
-    # Renderからアクセスできるように0.0.0.0で待ち受ける
+
     server = ThreadingHTTPServer(
         ("0.0.0.0", port),
         Handler
     )
-    
-    print(f"サーバーを起動しました。ポート: {port}")
-    
+
+    print(f"サーバーを起動しました。ポート: {port}", flush=True)
+    print(f"証明書の検証: {SSL_MODE}", flush=True)
+
+    if SSL_MODE == "Python 既定":
+        print("証明書エラーの場合: pip install truststore", flush=True)
+
     try:
         server.serve_forever()
     except KeyboardInterrupt:
         print("サーバーを終了します")
-    finally:
-        server.server_close()
-    print(f"証明書の検証: {SSL_MODE}")
-    if SSL_MODE == "Python 既定":
-        print("証明書エラーの場合: pip install truststore")
-    try:
-        import webbrowser
-        webbrowser.open(url)
-    except Exception:
-        pass
-    try:
-        server.serve_forever()
-    except KeyboardInterrupt:
-        print("\n終了します。")
     finally:
         server.server_close()
 
