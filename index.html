@@ -11,9 +11,9 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 system-ui,-apple-system,"Noto Sans JP",sans-serif}
 main{max-width:1500px;margin:auto;padding:18px}
-#toptitle{background:#2e7156;color:#ffffff;}
 h1{font-size:1.35rem;margin:0 0 3px}
 .sub{margin:0 0 15px;color:var(--muted)}
+#toptitle{background:#2e7156;color:#ffffff;margin:0}
 .controls{display:flex;flex-wrap:wrap;align-items:end;gap:10px 14px;background:var(--surface);padding:14px;border:1px solid var(--line);border-radius:10px}
 label{display:flex;flex-direction:column;gap:4px;color:var(--muted);font-size:.82rem}
 input,select,button{font:inherit;border-radius:6px;padding:8px 10px}
@@ -242,7 +242,7 @@ document.getElementById("presetSelect")
   .addEventListener("change", function() {
     if (!this.value) return;
 
-    document.getElementById("routeKeys").value = this.value;
+    document.getElementById("keys").value = this.value;
   });
 
 function esc(value) {
