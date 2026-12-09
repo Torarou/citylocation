@@ -24,7 +24,6 @@ from pathlib import Path
 BASE_DIR = Path(__file__).resolve().parent
 UPSTREAM = "https://kyotocity.bus-navigation.jp/wgsys/wgs_kyt/getMapApproachIcon.htm"
 ROUTEKEYS_RE = re.compile(r"^\d{1,6}(,\d{1,6}){0,29}$")
-PASSNO_RE = re.compile(r"^\d{1,3}$")
 
 
 def make_ssl_context() -> tuple[ssl.SSLContext, str]:
@@ -44,7 +43,8 @@ def make_ssl_context() -> tuple[ssl.SSLContext, str]:
 SSL_CTX, SSL_MODE = make_ssl_context()
 
 
-def call_upstream(route_keys: list[str], pass_no: str) -> bytes:
+def call_upstream(route_keys):
+    pass_no = "1"
     n = len(route_keys)
     body = urllib.parse.urlencode({
         "locale": "ja",
@@ -127,12 +127,9 @@ class Handler(BaseHTTPRequestHandler):
             if not ROUTEKEYS_RE.fullmatch(keys):
                 self.send_json(400, {"error": "routeKeys は数字をカンマ区切りで指定してください（最大30件）"})
                 return
-            if not PASSNO_RE.fullmatch(pass_no):
-                self.send_json(400, {"error": "fromDisplayPassNo は数字で指定してください"})
-                return
 
             try:
-                raw = call_upstream(keys.split(","), pass_no)
+                raw = call_upstream(keys.split(","))
                 json.loads(raw)
                 self.send_bytes(200, raw, "application/json; charset=utf-8")
             except urllib.error.HTTPError as exc:
