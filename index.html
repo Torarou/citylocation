@@ -143,9 +143,12 @@ button:disabled{opacity:.55;cursor:wait}
     <label>routeKey（複数はカンマ区切り）
       <input id="keys" placeholder="例: 9759 または 9759,9760" required>
     </label>
-    <label>fromDisplayPassNo
+   <button id="copyUrl" type="button">
+  この経路のURLをコピー
+</button>
+  <!--  <label>fromDisplayPassNo
       <input id="pass" type="number" min="1" max="999" value="1">
-    </label>
+    </label>-->
     <label>自動更新
       <select id="auto">
         <option value="0">なし</option><option value="15">15秒</option>
@@ -607,6 +610,35 @@ $("auto").addEventListener("change", () => {
   const initial = new URLSearchParams(location.search).get("routeKeys");
   if (initial) { $("keys").value = initial; load(); }
 })();
+
+ // 現在のrouteKeyをURLに付けてコピー
+async function copyCurrentUrl() {
+  const keys = [...new Set(normalizeKeys($("keys").value))];
+
+  if (!keys.length) {
+    showError("routeKeyを入力してください。");
+    return;
+  }
+
+  const url = new URL(window.location.href);
+
+  // routeKeyパラメータを設定
+  url.searchParams.set("routeKey", keys.join(","));
+
+  try {
+    await navigator.clipboard.writeText(url.toString());
+
+    $("status").textContent =
+      "経路専用URLをクリップボードにコピーしました。";
+
+  } catch (error) {
+    console.error("URLコピー失敗:", error);
+    showError("URLをコピーできませんでした。");
+  }
+}
+
+// ボタンに登録
+$("copyUrl").addEventListener("click", copyCurrentUrl);
 </script>
 </body>
 </html>
