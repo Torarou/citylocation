@@ -14,7 +14,7 @@ body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 system-ui,-ap
 main{max-width:1500px;margin:auto;padding:18px}
 h1{font-size:1.35rem;margin:0 0 3px}
 .sub{margin:0 0 15px}
-#toptitle{background:#2e7156;color:#ffffff;margin:0}
+#toptitle{background:#2e7156;color:#ffffff;margin:0;padding:3px;}
 .controls{display:flex;flex-wrap:wrap;align-items:end;gap:10px 14px;background:var(--surface);padding:14px;border:1px solid #428bca;border-radius:10px}
 label{display:flex;flex-direction:column;gap:4px;color:var(--muted);font-size:.82rem}
 input,select,button{font:inherit;border-radius:6px;padding:8px 10px}
@@ -131,10 +131,12 @@ button:disabled{opacity:.55;cursor:wait}
 </head>
 <body>
 <main>
+ <a href="/">
  <div id="toptitle">
   <h1>京都市バス 車両位置マップ</h1>
   <p class="sub">routeKeyを指定して、走行中の車両を地図上に表示します。</p>
  </div>
+ </a>
   <form class="controls" id="form">
      <div>
     <label for="presetSelect">経路プリセット</label>
